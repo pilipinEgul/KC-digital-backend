@@ -76,8 +76,8 @@ class VacancyController extends Controller
         $vacancy = JobVacancy::create([
             ...$data,
             'slug' => Str::slug($data['title']).'-'.Str::lower(Str::random(6)),
-            'location' => $data['location'] ?: 'Surallah HQ / Remote',
-            'employment_type' => $data['employment_type'] ?: 'Full-time',
+            'location' => ($data['location'] ?? null) ?: 'Surallah HQ / Remote',
+            'employment_type' => ($data['employment_type'] ?? null) ?: 'Full-time',
             'status' => 'open',
         ]);
 
