@@ -1,0 +1,59 @@
+{
+  "name": "kc/backend",
+  "type": "project",
+  "description": "KC Digital platform API — Laravel modular monolith.",
+  "keywords": ["kc-digital", "laravel", "api"],
+  "license": "proprietary",
+  "require": {
+    "php": "^8.2",
+    "laravel/framework": "^11.9",
+    "laravel/sanctum": "^4.0",
+    "laravel/tinker": "^2.9",
+    "laravel/horizon": "^5.24",
+    "predis/predis": "^2.2",
+    "spatie/laravel-permission": "^6.9",
+    "spatie/laravel-activitylog": "^4.8",
+    "league/flysystem-aws-s3-v3": "^3.0"
+  },
+  "require-dev": {
+    "fakerphp/faker": "^1.23",
+    "laravel/pint": "^1.17",
+    "larastan/larastan": "^2.9",
+    "mockery/mockery": "^1.6",
+    "nunomaduro/collision": "^8.1",
+    "phpunit/phpunit": "^11.0.1"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "app/",
+      "App\\Modules\\": "app/Modules/",
+      "Database\\Factories\\": "database/factories/",
+      "Database\\Seeders\\": "database/seeders/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "post-autoload-dump": [
+      "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+      "@php artisan package:discover --ansi"
+    ],
+    "lint": "pint --test",
+    "analyse": "phpstan analyse",
+    "test": "phpunit"
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "preferred-install": "dist",
+    "sort-packages": true,
+    "allow-plugins": {
+      "pestphp/pest-plugin": true,
+      "php-http/discovery": true
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}
