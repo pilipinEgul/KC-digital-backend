@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DiscoveryCallController;
 use App\Http\Controllers\VacancyController;
 use Illuminate\Http\Request;
@@ -25,6 +26,15 @@ Route::prefix('v1')->group(function (): void {
 
     // Authenticated identity check.
     Route::middleware('auth:sanctum')->get('/me', fn (Request $request) => $request->user());
+
+    // Session auth for the Next.js BFF (Sanctum personal access tokens).
+    Route::prefix('auth')->group(function (): void {
+        Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+        Route::middleware('auth:sanctum')->group(function (): void {
+            Route::get('/me', [AuthController::class, 'me']);
+            Route::post('/logout', [AuthController::class, 'logout']);
+        });
+    });
 
     // Discovery-call bookings (public create; admin reads come later).
     Route::post('/discovery-calls', [DiscoveryCallController::class, 'store'])
