@@ -22,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Alias for the HMAC payload-signature layer + spatie RBAC middleware.
         $middleware->alias([
+            'admin.token' => \App\Http\Middleware\VerifyAdminToken::class,
             'signed.payload' => VerifySignature::class,
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,

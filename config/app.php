@@ -123,4 +123,14 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Admin API Token (interim)
+    |--------------------------------------------------------------------------
+    | Shared secret guarding admin endpoints until Sanctum role auth lands.
+    | Sent by the Next.js server as X-Admin-Token (never exposed to browsers).
+    */
+
+    'admin_api_token' => env('ADMIN_API_TOKEN', ''),
+
 ];

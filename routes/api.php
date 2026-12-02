@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\DiscoveryCallController;
+use App\Http\Controllers\VacancyController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -29,4 +30,18 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/discovery-calls', [DiscoveryCallController::class, 'store'])
         ->middleware('throttle:10,1');
     Route::get('/discovery-calls', [DiscoveryCallController::class, 'index']);
+
+    // Hiring — public careers surface.
+    Route::get('/vacancies', [VacancyController::class, 'index']);
+    Route::get('/vacancies/{vacancy}', [VacancyController::class, 'show']);
+    Route::post('/vacancies/{vacancy}/applications', [VacancyController::class, 'apply'])
+        ->middleware('throttle:10,1');
+
+    // Hiring — admin management (interim token guard).
+    Route::middleware('admin.token')->prefix('admin')->group(function (): void {
+        Route::get('/vacancies', [VacancyController::class, 'adminIndex']);
+        Route::post('/vacancies', [VacancyController::class, 'store']);
+        Route::patch('/vacancies/{vacancy}', [VacancyController::class, 'update']);
+        Route::get('/vacancies/{vacancy}/applications', [VacancyController::class, 'applications']);
+    });
 });

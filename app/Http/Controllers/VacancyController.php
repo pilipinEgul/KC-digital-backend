@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Models\JobApplication;
+use App\Models\JobVacancy;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+class VacancyController extends Controller
+{
+    /** Public: open vacancies for the careers page. */
+    public function index(): JsonResponse
+    {
+        return response()->json([
+            'data' => JobVacancy::query()
+                ->where('status', 'open')
+                ->orderByDesc('created_at')
+                ->get(),
+        ]);
+    }
+
+    /** Public: one vacancy by its generated slug (open or closed — the page
+     *  shows a "position closed" state instead of 404ing shared links). */
+    public function show(JobVacancy $vacancy): JsonResponse
+    {
+        return response()->json(['data' => $vacancy]);
+    }
+
+    /** Public: apply to an open vacancy. */
+    public function apply(Request $request, JobVacancy $vacancy): JsonResponse
+    {
+        abort_if($vacancy->status !== 'open', 409, 'This position is closed.');
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'min:2', 'max:120'],
+            'email' => ['required', 'email', 'max:190'],
+            'phone' => ['nullable', 'string', 'max:48'],
+            'portfolio_url' => ['nullable', 'url', 'max:255'],
+            'resume_url' => ['nullable', 'url', 'max:255'],
+            'message' => ['nullable', 'string', 'max:3000'],
+        ]);
+
+        $application = $vacancy->applications()->create($data);
+
+        return response()->json(['data' => $application], 201);
+    }
+
+    /** Admin: all vacancies with application counts. */
+    public function adminIndex(): JsonResponse
+    {
+        return response()->json([
+            'data' => JobVacancy::query()
+                ->withCount('applications')
+                ->orderByDesc('created_at')
+                ->get(),
+        ]);
+    }
+
+    /** Admin: create a vacancy — generates the shareable slug link. */
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'min:3', 'max:160'],
+            'department' => ['nullable', 'string', 'max:120'],
+            'location' => ['nullable', 'string', 'max:160'],
+            'employment_type' => ['nullable', 'string', 'max:48'],
+            'description' => ['required', 'string', 'max:8000'],
+            'requirements' => ['nullable', 'string', 'max:8000'],
+            'apply_url' => ['nullable', 'url', 'max:255'],
+        ]);
+
+        $vacancy = JobVacancy::create([
+            ...$data,
+            'slug' => Str::slug($data['title']).'-'.Str::lower(Str::random(6)),
+            'location' => $data['location'] ?: 'Surallah HQ / Remote',
+            'employment_type' => $data['employment_type'] ?: 'Full-time',
+            'status' => 'open',
+        ]);
+
+        return response()->json(['data' => $vacancy], 201);
+    }
+
+    /** Admin: open/close or edit a vacancy. */
+    public function update(Request $request, JobVacancy $vacancy): JsonResponse
+    {
+        $data = $request->validate([
+            'status' => ['sometimes', 'in:open,closed'],
+            'title' => ['sometimes', 'string', 'min:3', 'max:160'],
+            'description' => ['sometimes', 'string', 'max:8000'],
+            'requirements' => ['nullable', 'string', 'max:8000'],
+            'apply_url' => ['nullable', 'url', 'max:255'],
+        ]);
+
+        $vacancy->update($data);
+
+        return response()->json(['data' => $vacancy->refresh()]);
+    }
+
+    /** Admin: applications for one vacancy. */
+    public function applications(JobVacancy $vacancy): JsonResponse
+    {
+        return response()->json([
+            'data' => $vacancy->applications()->orderByDesc('created_at')->get(),
+        ]);
+    }
+}
