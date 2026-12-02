@@ -22,8 +22,17 @@ class JobApplication extends Model
         'expected_salary',
         'available_from',
         'message',
+        'answers',
         'status',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'answers' => 'array',
+            'available_from' => 'date',
+        ];
+    }
 
     public function vacancy(): BelongsTo
     {

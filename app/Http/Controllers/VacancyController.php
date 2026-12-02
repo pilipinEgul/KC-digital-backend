@@ -9,6 +9,7 @@ use App\Models\JobVacancy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class VacancyController extends Controller
 {
@@ -47,7 +48,21 @@ class VacancyController extends Controller
             'expected_salary' => ['nullable', 'string', 'max:64'],
             'available_from' => ['nullable', 'date'],
             'message' => ['nullable', 'string', 'max:3000'],
+            'answers' => ['nullable', 'array', 'max:30'],
+            'answers.*.label' => ['required', 'string', 'max:160'],
+            'answers.*.value' => ['nullable', 'string', 'max:3000'],
         ]);
+
+        // Enforce the vacancy's required custom questions server-side.
+        $answers = collect($data['answers'] ?? [])->keyBy('label');
+        foreach ($vacancy->custom_fields ?? [] as $field) {
+            $value = trim((string) ($answers[$field['label']]['value'] ?? ''));
+            if (($field['required'] ?? false) && $value === '') {
+                throw ValidationException::withMessages([
+                    'answers' => ["The \"{$field['label']}\" field is required."],
+                ]);
+            }
+        }
 
         $application = $vacancy->applications()->create($data);
 
@@ -75,6 +90,10 @@ class VacancyController extends Controller
             'employment_type' => ['nullable', 'string', 'max:48'],
             'description' => ['required', 'string', 'max:8000'],
             'requirements' => ['nullable', 'string', 'max:8000'],
+            'custom_fields' => ['nullable', 'array', 'max:20'],
+            'custom_fields.*.label' => ['required', 'string', 'max:160'],
+            'custom_fields.*.type' => ['required', 'in:text,textarea'],
+            'custom_fields.*.required' => ['sometimes', 'boolean'],
         ]);
 
         $vacancy = JobVacancy::create([
@@ -96,6 +115,10 @@ class VacancyController extends Controller
             'title' => ['sometimes', 'string', 'min:3', 'max:160'],
             'description' => ['sometimes', 'string', 'max:8000'],
             'requirements' => ['nullable', 'string', 'max:8000'],
+            'custom_fields' => ['nullable', 'array', 'max:20'],
+            'custom_fields.*.label' => ['required', 'string', 'max:160'],
+            'custom_fields.*.type' => ['required', 'in:text,textarea'],
+            'custom_fields.*.required' => ['sometimes', 'boolean'],
         ]);
 
         $vacancy->update($data);

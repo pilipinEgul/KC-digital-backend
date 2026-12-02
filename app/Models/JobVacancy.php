@@ -17,8 +17,16 @@ class JobVacancy extends Model
         'employment_type',
         'description',
         'requirements',
+        'custom_fields',
         'status',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'custom_fields' => 'array',
+        ];
+    }
 
     public function applications(): HasMany
     {
