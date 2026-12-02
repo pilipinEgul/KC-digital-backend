@@ -14,8 +14,13 @@ class JobApplication extends Model
         'name',
         'email',
         'phone',
+        'location',
         'portfolio_url',
+        'facebook_url',
         'resume_url',
+        'experience',
+        'expected_salary',
+        'available_from',
         'message',
         'status',
     ];

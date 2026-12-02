@@ -17,7 +17,6 @@ class JobVacancy extends Model
         'employment_type',
         'description',
         'requirements',
-        'apply_url',
         'status',
     ];
 

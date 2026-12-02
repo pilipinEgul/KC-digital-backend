@@ -39,8 +39,13 @@ class VacancyController extends Controller
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'email' => ['required', 'email', 'max:190'],
             'phone' => ['nullable', 'string', 'max:48'],
+            'location' => ['nullable', 'string', 'max:190'],
             'portfolio_url' => ['nullable', 'url', 'max:255'],
+            'facebook_url' => ['nullable', 'url', 'max:255'],
             'resume_url' => ['nullable', 'url', 'max:255'],
+            'experience' => ['nullable', 'string', 'max:64'],
+            'expected_salary' => ['nullable', 'string', 'max:64'],
+            'available_from' => ['nullable', 'date'],
             'message' => ['nullable', 'string', 'max:3000'],
         ]);
 
@@ -70,7 +75,6 @@ class VacancyController extends Controller
             'employment_type' => ['nullable', 'string', 'max:48'],
             'description' => ['required', 'string', 'max:8000'],
             'requirements' => ['nullable', 'string', 'max:8000'],
-            'apply_url' => ['nullable', 'url', 'max:255'],
         ]);
 
         $vacancy = JobVacancy::create([
@@ -92,7 +96,6 @@ class VacancyController extends Controller
             'title' => ['sometimes', 'string', 'min:3', 'max:160'],
             'description' => ['sometimes', 'string', 'max:8000'],
             'requirements' => ['nullable', 'string', 'max:8000'],
-            'apply_url' => ['nullable', 'url', 'max:255'],
         ]);
 
         $vacancy->update($data);
