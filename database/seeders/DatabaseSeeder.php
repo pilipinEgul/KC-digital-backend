@@ -6,18 +6,35 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use App\Modules\Accounting\Models\JournalEntry;
+use App\Modules\Accounting\Models\Transaction;
+use App\Modules\Accounting\Services\LedgerService;
 use App\Modules\Brand\Models\Brand;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
 
 final class DatabaseSeeder extends Seeder
 {
+    /** account name => chart-of-accounts code (kc_i_accounts). */
+    private const ACCOUNT_CODE = [
+        'Cash in Bank' => '1010',
+        'Accounts Receivable' => '1100',
+        'Office & Studio Equipment' => '1500',
+        'Withholding Tax Payable' => '2110',
+        'SSS / PhilHealth / Pag-IBIG Payable' => '2120',
+        'Service Revenue' => '4010',
+        'Salaries & Wages Expense' => '6100',
+        'Bad Debts Expense' => '6400',
+    ];
+
     public function run(): void
     {
         // Baseline RBAC roles.
         foreach (['superadmin', 'admin', 'employee', 'brand', 'creator'] as $role) {
             Role::findOrCreate($role, 'web');
         }
+
+        // kc_i_accounts — Chart of Accounts (SETUP).
+        $this->call(AccountSeeder::class);
 
         // Demo accounts (password: "password").
         $demo = [
@@ -89,11 +106,40 @@ final class DatabaseSeeder extends Seeder
                 foreach ($data['lines'] as $position => $line) {
                     $entry->lines()->create([
                         'account' => $line['account'],
+                        'account_code' => self::ACCOUNT_CODE[$line['account']] ?? null,
                         'debit' => $line['debit'] ?? 0,
                         'credit' => $line['credit'] ?? 0,
                         'position' => $position,
                     ]);
                 }
+            }
+        }
+
+        // kc_t_ demo transactions — each auto-posts to the kc_l_ ledger,
+        // demonstrating the i → t → l flow end to end.
+        if (Transaction::query()->count() === 0) {
+            $author = User::query()->where('email', 'admin@kc.example')->value('id');
+            $ledger = app(LedgerService::class);
+            $demo = [
+                ['sale', 620000, '2026-11-26', 'Cleah Shop', 'brand', 'Q4 brand identity + Shopify build'],
+                ['payout', 192000, '2026-11-25', '500+ Creators', 'creator', 'TikTok & Shopee live-selling milestone batch'],
+                ['purchase', 48000, '2026-11-20', 'Vertex Supply', 'vendor', 'Studio lighting kit'],
+            ];
+            foreach ($demo as $i => [$kind, $amount, $date, $party, $ptype, $memo]) {
+                $txn = Transaction::create([
+                    'txn_no' => sprintf('TXN-2026-%04d', $i + 1),
+                    'kind' => $kind,
+                    'direction' => in_array($kind, ['sale', 'payment'], true) ? 'inflow' : 'outflow',
+                    'party_type' => $ptype,
+                    'party_name' => $party,
+                    'amount' => $amount,
+                    'currency' => 'PHP',
+                    'status' => 'pending',
+                    'occurred_on' => $date,
+                    'memo' => $memo,
+                    'created_by' => $author,
+                ]);
+                $ledger->post($txn);
             }
         }
     }

@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class DiscoveryCall extends Model
 {
+    protected $table = 'kc_i_discovery_calls';
+
     protected $fillable = [
         'contact_name',
         'contact_email',
@@ -15,6 +17,7 @@ class DiscoveryCall extends Model
         'scheduled_for',
         'timezone',
         'notes',
+        'meeting_link',
         'status',
         'source',
     ];

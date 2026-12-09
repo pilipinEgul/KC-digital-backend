@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class JobApplication extends Model
 {
+    protected $table = 'kc_i_applications';
+
     protected $fillable = [
         'job_vacancy_id',
         'name',

@@ -36,10 +36,9 @@ Route::prefix('v1')->group(function (): void {
         });
     });
 
-    // Discovery-call bookings (public create; admin reads come later).
+    // Discovery-call bookings — public create only.
     Route::post('/discovery-calls', [DiscoveryCallController::class, 'store'])
         ->middleware('throttle:10,1');
-    Route::get('/discovery-calls', [DiscoveryCallController::class, 'index']);
 
     // Hiring — public careers surface.
     Route::get('/vacancies', [VacancyController::class, 'index']);
@@ -53,5 +52,10 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/vacancies', [VacancyController::class, 'store']);
         Route::patch('/vacancies/{vacancy}', [VacancyController::class, 'update']);
         Route::get('/vacancies/{vacancy}/applications', [VacancyController::class, 'applications']);
+        Route::patch('/vacancies/{vacancy}/applications/{application}', [VacancyController::class, 'updateApplication']);
+
+        // Discovery-call bookings management.
+        Route::get('/discovery-calls', [DiscoveryCallController::class, 'index']);
+        Route::patch('/discovery-calls/{discoveryCall}', [DiscoveryCallController::class, 'update']);
     });
 });

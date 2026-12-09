@@ -31,14 +31,27 @@ class DiscoveryCallController extends Controller
         return response()->json(['data' => $call], 201);
     }
 
-    /** Latest bookings (consumed by the admin cockpit later). */
+    /** Admin: latest bookings for the cockpit. */
     public function index(): JsonResponse
     {
         return response()->json([
             'data' => DiscoveryCall::query()
                 ->orderByDesc('scheduled_for')
-                ->limit(100)
+                ->limit(200)
                 ->get(),
         ]);
+    }
+
+    /** Admin: confirm / complete / cancel a booking and attach a meeting link. */
+    public function update(Request $request, DiscoveryCall $discoveryCall): JsonResponse
+    {
+        $data = $request->validate([
+            'status' => ['sometimes', 'in:pending,confirmed,completed,cancelled'],
+            'meeting_link' => ['nullable', 'url', 'max:255'],
+        ]);
+
+        $discoveryCall->update($data);
+
+        return response()->json(['data' => $discoveryCall->refresh()]);
     }
 }

@@ -133,4 +133,18 @@ class VacancyController extends Controller
             'data' => $vacancy->applications()->orderByDesc('created_at')->get(),
         ]);
     }
+
+    /** Admin: move an application through the hiring pipeline. */
+    public function updateApplication(Request $request, JobVacancy $vacancy, JobApplication $application): JsonResponse
+    {
+        abort_if($application->job_vacancy_id !== $vacancy->id, 404);
+
+        $data = $request->validate([
+            'status' => ['required', 'in:new,reviewing,shortlisted,hired,rejected'],
+        ]);
+
+        $application->update($data);
+
+        return response()->json(['data' => $application->refresh()]);
+    }
 }

@@ -19,8 +19,11 @@ final class JournalLine extends Model
 {
     use HasUuid;
 
+    protected $table = 'kc_l_journal_lines';
+
     protected $fillable = [
         'account',
+        'account_code',
         'debit',
         'credit',
         'position',

@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class JobVacancy extends Model
 {
+    protected $table = 'kc_i_vacancies';
+
     protected $fillable = [
         'title',
         'slug',

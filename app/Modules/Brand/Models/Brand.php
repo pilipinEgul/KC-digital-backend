@@ -28,6 +28,8 @@ final class Brand extends Model
     use HasUuid;
     use SoftDeletes;
 
+    protected $table = 'kc_i_brands';
+
     protected $fillable = [
         'owner_id',
         'name',

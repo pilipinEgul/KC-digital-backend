@@ -20,11 +20,15 @@ final class JournalEntry extends Model
 {
     use HasUuid;
 
+    protected $table = 'kc_l_journal_entries';
+
     protected $fillable = [
         'ref',
         'date',
         'memo',
         'category',
+        'source',
+        'transaction_id',
         'created_by',
     ];
 
